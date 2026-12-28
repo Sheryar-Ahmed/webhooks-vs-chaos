@@ -50,12 +50,12 @@ def main() -> None:
     if worker_tests:
         print("\n| Test | The worker | Seed | Result | Late tries |\n|---|---|---|---|---|")
     for fault, seed in worker_tests:
-        for result in run(run_worker_test(os.environ["DATABASE_URL"], fault, seed)):
-            valid = result["late_share"] < MAX_LATE_SHARE
-            results.append({**result, "valid": valid})
-            text = result["text"]
-            late = f"{result['late_share']:.1%}{'' if valid else ' **THROWN AWAY**'}"
-            print(f"| {fault} | {result['approach']} | {seed} | {text} | {late} |", flush=True)
+        for test in run(run_worker_test(os.environ["DATABASE_URL"], fault, seed)):
+            valid = test["late_share"] < MAX_LATE_SHARE
+            results.append({**test, "valid": valid})
+            text = test["text"]
+            late = f"{test['late_share']:.1%}{'' if valid else ' **THROWN AWAY**'}"
+            print(f"| {fault} | {test['approach']} | {seed} | {text} | {late} |", flush=True)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(results, indent=2) + "\n")
