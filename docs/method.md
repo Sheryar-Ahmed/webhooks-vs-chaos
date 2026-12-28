@@ -57,7 +57,7 @@ Added on 2026-12-28, after the first run.
 | Work first, doubled | 0 | 1 | 0 |
 | Inbox, lost or doubled | 0 | 0 | 0 |
 
-Work first lost none, and answer first doubled none. The [numbers](../results/random-crashes-2026-12-28) come from [this run](https://github.com/Sheryar-Ahmed/stop-losing-webhooks/actions/runs/52197909248).
+Work first lost none, and answer first doubled none. The [numbers](../results/random-crashes-2026-12-28) come from [this run](https://github.com/Sheryar-Ahmed/webhooks-vs-chaos/actions/runs/52197909248).
 
 **Experiment 1 had a mistake in the test.** In the first run, answer first lost one more event than predicted at each of its 3 steps. The test sent an event every 50 ms and each took 50 ms of work, so the event before was still being worked on when the process died. The test is meant to crash one event alone, so events are now sent 0.3 seconds apart. The predictions did not change.
 

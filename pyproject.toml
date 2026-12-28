@@ -1,5 +1,5 @@
 [project]
-name = "stop-losing-webhooks"
+name = "webhooks-vs-chaos"
 version = "0.1.0"
 description = "Common ways to receive webhooks, crashed on purpose, with a count of what each one loses."
 requires-python = ">=3.12"
