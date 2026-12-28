@@ -1,6 +1,6 @@
 # Method and predictions
 
-Written on 2026-12-28, before the first run of either experiment.
+Written on 2026-12-28, before the first run of either experiment. What happened is at the end.
 
 ## How it is measured
 
@@ -44,3 +44,21 @@ At any moment about 100 x 0.2 = 20 events are being worked on. So:
 - The database itself is not killed.
 - The work is a short wait and one saved row. Emails and calls to other companies can still happen twice. That comes in a later milestone.
 - A real sender retries for hours or days. Here that is squeezed into about a minute.
+
+## What happened
+
+Added on 2026-12-28, after the first run.
+
+**Experiment 2 matched the predictions.** 5 power cuts per run, about 2,000 events each:
+
+| Approach | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| Answer first, lost | 94 | 108 | 102 |
+| Work first, doubled | 0 | 1 | 0 |
+| Inbox, lost or doubled | 0 | 0 | 0 |
+
+Work first lost none, and answer first doubled none. The [numbers](../results/random-crashes-2026-12-28) come from [this run](https://github.com/Sheryar-Ahmed/webhooks-vs-chaos/actions/runs/52197909248).
+
+**Experiment 1 had a mistake in the test.** In the first run, answer first lost one more event than predicted at each of its 3 steps. The test sent an event every 50 ms and each took 50 ms of work, so the event before was still being worked on when the process died. The test is meant to crash one event alone, so events are now sent 0.3 seconds apart. The predictions did not change.
+
+The mistake shows something real: when a process dies, it takes every event it was working on with it, not only the one that caused the crash.

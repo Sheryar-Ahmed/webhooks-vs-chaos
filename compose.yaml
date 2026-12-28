@@ -1,0 +1,12 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      # Over TCP, because the first start runs a temporary server without it.
+      test: pg_isready --host 127.0.0.1 --username postgres
+      interval: 1s
+      timeout: 5s
+      retries: 30
