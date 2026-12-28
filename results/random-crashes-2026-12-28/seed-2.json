@@ -1,0 +1,29 @@
+[
+  {
+    "approach": "work-first",
+    "seed": 2,
+    "sent": 2012,
+    "never_accepted": 0,
+    "lost": 0,
+    "doubled": 1,
+    "answer_p99_seconds": 0.2987544174399984
+  },
+  {
+    "approach": "answer-first",
+    "seed": 2,
+    "sent": 2012,
+    "never_accepted": 0,
+    "lost": 108,
+    "doubled": 0,
+    "answer_p99_seconds": 0.003719870340004121
+  },
+  {
+    "approach": "inbox",
+    "seed": 2,
+    "sent": 2012,
+    "never_accepted": 0,
+    "lost": 0,
+    "doubled": 0,
+    "answer_p99_seconds": 0.015325754079999143
+  }
+]

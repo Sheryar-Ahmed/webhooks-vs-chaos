@@ -19,16 +19,9 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    services: &services
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
     steps:
       - uses: actions/checkout@v4
+      - run: docker compose up --detach --wait
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -47,9 +40,9 @@ jobs:
       fail-fast: false
       matrix:
         seed: [1, 2, 3]
-    services: *services
     steps:
       - uses: actions/checkout@v4
+      - run: docker compose up --detach --wait
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

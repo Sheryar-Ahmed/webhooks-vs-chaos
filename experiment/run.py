@@ -10,11 +10,15 @@ from experiment.server import SECRET, Server
 from payments.provider import Event, create_events, send_all
 
 STEP_WORK_SECONDS = 0.05
+STEP_GAP_SECONDS = 0.3
 
 
 async def crash_at_step(database_url: str, approach: str, step: str) -> Outcome:
-    """Send 10 events one after another and kill the process at `step` of the 5th."""
-    events = [Event(f"evt_{n}", f"cus_{n}", 10, send_at=n * 0.05) for n in range(10)]
+    """Send 10 events and kill the process at `step` of the 5th.
+
+    Each event is finished before the next one is sent, so the crash hits only one.
+    """
+    events = [Event(f"evt_{n}", f"cus_{n}", 10, send_at=n * STEP_GAP_SECONDS) for n in range(10)]
     conn = await connect(database_url)
     server = Server(database_url, approach, WORK_SECONDS=str(STEP_WORK_SECONDS), LEASE_SECONDS="1")
     try:
