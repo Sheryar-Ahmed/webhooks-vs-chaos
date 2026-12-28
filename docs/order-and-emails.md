@@ -54,3 +54,5 @@ Added on 2026-12-28, from [this run](https://github.com/Sheryar-Ahmed/webhooks-v
 | Receipts sent twice with the ID | 0 | 0 |
 
 **The first prediction was wrong.** The simulation behind it shuffled events that the worker takes at the same moment. The real worker mostly keeps their order. What remains are the lost first tries: about 9% of customers lose the first try of an older change but not of the newest one. That is about 46 of 500.
+
+The [full run](full-run.md#what-happened) repeats both tests with 5 seeds.

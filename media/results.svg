@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 552" width="1000" height="552" font-family="'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="Payments lost or doubled by five ways to receive webhooks, under seven faults">
+<rect width="1000" height="552" rx="12" fill="#ffffff"/>
+<text x="20" y="42" font-size="23" fill="#191919" font-weight="700" text-anchor="start">How many of about 2,000 payments went wrong</text>
+<text x="320" y="88" font-size="16" fill="#191919" font-weight="700" text-anchor="middle">Work first,</text>
+<text x="320" y="109" font-size="16" fill="#191919" font-weight="700" text-anchor="middle">then answer</text>
+<text x="466" y="88" font-size="16" fill="#191919" font-weight="700" text-anchor="middle">Answer first,</text>
+<text x="466" y="109" font-size="16" fill="#191919" font-weight="700" text-anchor="middle">work later</text>
+<text x="612" y="88" font-size="16" fill="#191919" font-weight="700" text-anchor="middle">Check the ID,</text>
+<text x="612" y="109" font-size="16" fill="#191919" font-weight="700" text-anchor="middle">then work</text>
+<text x="758" y="88" font-size="16" fill="#006c10" font-weight="700" text-anchor="middle">Inbox</text>
+<text x="758" y="109" font-size="14" fill="#006c10" font-weight="400" text-anchor="middle">in the database</text>
+<text x="904" y="88" font-size="16" fill="#006c10" font-weight="700" text-anchor="middle">Inbox, and</text>
+<text x="904" y="109" font-size="16" fill="#006c10" font-weight="700" text-anchor="middle">compare lists</text>
+<text x="20" y="163" font-size="17" fill="#191919" font-weight="400" text-anchor="start">5 power cuts</text>
+<rect x="250" y="134" width="140" height="46" rx="8" fill="#fdeccf"/>
+<text x="320" y="163" font-size="17" fill="#8a5200" font-weight="700" text-anchor="middle">2 doubled</text>
+<rect x="396" y="134" width="140" height="46" rx="8" fill="#fbe3e3"/>
+<text x="466" y="163" font-size="17" fill="#b3262a" font-weight="700" text-anchor="middle">99 lost</text>
+<rect x="542" y="134" width="140" height="46" rx="8" fill="#fdeccf"/>
+<text x="612" y="163" font-size="15" fill="#8a5200" font-weight="700" text-anchor="middle">under 1 doubled</text>
+<rect x="688" y="134" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="758" y="163" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<rect x="834" y="134" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="904" y="163" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<text x="20" y="215" font-size="17" fill="#191919" font-weight="400" text-anchor="start">Events sent twice</text>
+<rect x="250" y="186" width="140" height="46" rx="8" fill="#fdeccf"/>
+<text x="320" y="215" font-size="17" fill="#8a5200" font-weight="700" text-anchor="middle">100 doubled</text>
+<rect x="396" y="186" width="140" height="46" rx="8" fill="#fdeccf"/>
+<text x="466" y="215" font-size="17" fill="#8a5200" font-weight="700" text-anchor="middle">100 doubled</text>
+<rect x="542" y="186" width="140" height="46" rx="8" fill="#fdeccf"/>
+<text x="612" y="215" font-size="17" fill="#8a5200" font-weight="700" text-anchor="middle">100 doubled</text>
+<rect x="688" y="186" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="758" y="215" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<rect x="834" y="186" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="904" y="215" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<text x="20" y="267" font-size="17" fill="#191919" font-weight="400" text-anchor="start">Our “got it” got lost</text>
+<rect x="250" y="238" width="140" height="46" rx="8" fill="#fdeccf"/>
+<text x="320" y="267" font-size="17" fill="#8a5200" font-weight="700" text-anchor="middle">100 doubled</text>
+<rect x="396" y="238" width="140" height="46" rx="8" fill="#fdeccf"/>
+<text x="466" y="267" font-size="17" fill="#8a5200" font-weight="700" text-anchor="middle">100 doubled</text>
+<rect x="542" y="238" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="612" y="267" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<rect x="688" y="238" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="758" y="267" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<rect x="834" y="238" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="904" y="267" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<text x="20" y="319" font-size="17" fill="#191919" font-weight="400" text-anchor="start">The work got slow</text>
+<rect x="250" y="290" width="140" height="46" rx="8" fill="#fdeccf"/>
+<text x="320" y="319" font-size="17" fill="#8a5200" font-weight="700" text-anchor="middle">1019 doubled</text>
+<rect x="396" y="290" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="466" y="319" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<rect x="542" y="290" width="140" height="46" rx="8" fill="#fdeccf"/>
+<text x="612" y="319" font-size="17" fill="#8a5200" font-weight="700" text-anchor="middle">1097 doubled</text>
+<rect x="688" y="290" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="758" y="319" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<rect x="834" y="290" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="904" y="319" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<text x="20" y="371" font-size="17" fill="#191919" font-weight="400" text-anchor="start">12 seconds offline</text>
+<rect x="250" y="342" width="140" height="46" rx="8" fill="#fbe3e3"/>
+<text x="320" y="371" font-size="17" fill="#b3262a" font-weight="700" text-anchor="middle">479 lost</text>
+<rect x="396" y="342" width="140" height="46" rx="8" fill="#fbe3e3"/>
+<text x="466" y="371" font-size="17" fill="#b3262a" font-weight="700" text-anchor="middle">481 lost</text>
+<rect x="542" y="342" width="140" height="46" rx="8" fill="#fbe3e3"/>
+<text x="612" y="371" font-size="17" fill="#b3262a" font-weight="700" text-anchor="middle">482 lost</text>
+<rect x="688" y="342" width="140" height="46" rx="8" fill="#fbe3e3"/>
+<text x="758" y="371" font-size="17" fill="#b3262a" font-weight="700" text-anchor="middle">458 lost</text>
+<rect x="834" y="342" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="904" y="371" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<text x="20" y="423" font-size="17" fill="#191919" font-weight="400" text-anchor="start">Our own wrong check</text>
+<rect x="250" y="394" width="140" height="46" rx="8" fill="#fbe3e3"/>
+<text x="320" y="423" font-size="17" fill="#b3262a" font-weight="700" text-anchor="middle">420 lost</text>
+<rect x="396" y="394" width="140" height="46" rx="8" fill="#fbe3e3"/>
+<text x="466" y="423" font-size="17" fill="#b3262a" font-weight="700" text-anchor="middle">420 lost</text>
+<rect x="542" y="394" width="140" height="46" rx="8" fill="#fbe3e3"/>
+<text x="612" y="423" font-size="17" fill="#b3262a" font-weight="700" text-anchor="middle">420 lost</text>
+<rect x="688" y="394" width="140" height="46" rx="8" fill="#fbe3e3"/>
+<text x="758" y="423" font-size="17" fill="#b3262a" font-weight="700" text-anchor="middle">420 lost</text>
+<rect x="834" y="394" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="904" y="423" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<text x="20" y="475" font-size="17" fill="#191919" font-weight="400" text-anchor="start">Events that always fail</text>
+<rect x="250" y="446" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="320" y="475" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<rect x="396" y="446" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="466" y="475" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<rect x="542" y="446" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="612" y="475" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<rect x="688" y="446" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="758" y="475" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<rect x="834" y="446" width="140" height="46" rx="8" fill="#e3f1e4"/>
+<text x="904" y="475" font-size="17" fill="#006c10" font-weight="700" text-anchor="middle">0</text>
+<text x="20" y="532" font-size="14" fill="#666666" font-weight="400" text-anchor="start">Average of 5 runs. Same payments and same faults for everyone.</text>
+</svg>

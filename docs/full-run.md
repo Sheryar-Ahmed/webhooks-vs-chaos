@@ -8,3 +8,18 @@ Written on 2026-12-28, before it started.
 - Seed 1 was used while building, so 4 of the 5 seeds are new.
 
 **An open question.** With crashes, work first doubled 0, 1, 8, 20 and 0 events in our earlier runs. We predicted 0 to 2. The runs now record when each doubled event was tried and credited.
+
+## What happened
+
+Added on 2026-12-28, from [this run](https://github.com/Sheryar-Ahmed/webhooks-vs-chaos/actions/runs/52202872738). [The report](../results/full-2026-12-28/report.md) has every number.
+
+- **All 8 claims held for all 5 seeds.** No run was thrown away.
+- **Claim 3 was closer than the first run suggested.** The slowest 1% of the inbox's answers took 2 to 91 ms while the work was slow. The limit was 250 ms.
+- **Trusting the event left 73 of 500 customers wrong,** with 63 to 81 per run. That is about half of our first prediction, for the reason in [wrong order and double emails](order-and-emails.md).
+- **Check first also doubled a payment in 2 of the 5 crash runs.** We had only predicted this for a crash at the exact step.
+
+### The open question about doubled payments
+
+Work first doubled 0, 1, 1, 7 and 2 payments with 5 power cuts. The times show why it varies so much. In the run with 7, the first of them was credited 0.074 seconds before the power cut, and none of the 7 was answered. So the server stalled for a moment, and every payment credited during the stall was sent again. In the other runs, the doubled payments were credited within about 5 ms of a cut.
+
+So "the gap is tiny" is only true while nothing stalls. We did not find out what caused the pause.

@@ -71,7 +71,7 @@ def create_events(seed: int, seconds: float, per_second: float) -> list[Event]:
 def create_changes(seed: int, seconds: float, customers: int, changes: int, within: float) -> list[Event]:
     """Every customer changes their seats a few times, very quickly after each other."""
     rng = random.Random(f"changes {seed}")
-    events = []
+    events: list[Event] = []
     for customer in range(customers):
         first = rng.uniform(0, seconds)
         times = sorted([first, *(first + rng.uniform(0, within) for _ in range(changes - 1))])

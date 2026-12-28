@@ -1,0 +1,9 @@
+{
+  "name": "webhooks-vs-chaos-media",
+  "private": true,
+  "description": "Draws the pictures in the README",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": { "build": "node build.ts" },
+  "devDependencies": { "sharp": "^0.35.6" }
+}

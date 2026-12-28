@@ -39,7 +39,9 @@ def spread(values: Sequence[float]) -> str:
     """The mean, with the lowest and highest run."""
     if max(values) == 0:
         return "0"
-    return f"{mean(values):.0f} ({min(values):.0f} to {max(values):.0f})"
+    middle = mean(values)
+    # A rare problem must not be rounded down to zero.
+    return f"{middle:.{1 if middle < 1 else 0}f} ({min(values):.0f} to {max(values):.0f})"
 
 
 def cell(runs: Sequence[dict[str, Any]]) -> str:
