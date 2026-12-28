@@ -1,6 +1,6 @@
 # Seven faults: predictions and rules
 
-Written on 2026-12-28, before the code for these runs existed. The [first two experiments](method.md) covered crashes and three approaches.
+Written on 2026-12-28, [before the code for these runs existed](https://github.com/Sheryar-Ahmed/webhooks-vs-chaos/commit/a8c7253430f8baf2dcd22716b9335b33d2822cf5). What happened is at the end. The [first two experiments](method.md) covered crashes and three approaches.
 
 ## Two more approaches
 
@@ -58,3 +58,36 @@ Claim 3 is the most likely to fail. Each answer waits for the database to write 
 ## Not covered yet
 
 Events that arrive in the wrong order, emails that go out twice, and a crash of the database itself.
+
+## What happened
+
+Added on 2026-12-28. One run of each fault, with 1,985 events. The [numbers](../results/faults-2026-12-28) come from [this run](https://github.com/Sheryar-Ahmed/webhooks-vs-chaos/actions/runs/52199957918).
+
+| Fault | Work first | Answer first | Check first | Inbox | Inbox and compare |
+|---|---|---|---|---|---|
+| Duplicates | 99 doubled | 99 doubled | 99 doubled | correct | correct |
+| Lost answers | 99 doubled | 99 doubled | correct | correct | correct |
+| Crashes | 8 doubled | 93 lost | correct | correct | correct |
+| Slow work | 970 doubled | correct | 970 doubled | correct | correct |
+| Long outage | 477 lost | 478 lost | 478 lost | 456 lost | correct |
+| Bad events | correct | correct | correct | correct | correct |
+| Our own mistake | 408 lost | 408 lost | 408 lost | 408 lost | correct |
+
+All five claims held in this run. A run with 5 repeats comes later.
+
+### What did not match
+
+- **Work first doubled 8 events in the crashes, not 0 to 2.** We expected the gap between saving and answering to be tiny. We did not look for the cause. A slow moment on the disk just before a crash would explain it.
+- **The long outage lost more than 425.** The prediction forgot that the server also needs time to start again, so the outage is longer than 12 seconds.
+- **Claim 3 was not close to failing.** We said it was the most likely to fail. The slowest 1% of answers took 9 ms, and the limit was 250 ms.
+
+### A mistake in the first attempt
+
+In the [first run](https://github.com/Sheryar-Ahmed/webhooks-vs-chaos/actions/runs/52199035806), "our own mistake" lost only 41 to 155 events. The cause was our fake payment company. It could not send about 600 tries per second, so its retries went out late and saved events that should have been lost.
+
+It now uses a faster client and gives up after exactly 2 seconds. A run is thrown away if 1% or more of the tries start over 0.1 seconds late. In the run above, none did.
+
+### What the inbox costs
+
+- **After a crash, some events wait.** A dead worker's events stay reserved until its time runs out, which is 5 seconds here. The slowest event took 10.6 seconds, after two crashes in a row.
+- **Slow work builds a queue.** The worker does 50 jobs at a time. With 3-second jobs the slowest event took 10.6 seconds. Answer first has no such limit and took 3, but it keeps all that work in memory.
