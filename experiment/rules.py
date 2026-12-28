@@ -1,4 +1,4 @@
-"""Checks the five claims in docs/faults.md.
+"""Checks the claims in docs/faults.md and docs/order-and-emails.md.
 
 python -m experiment.rules results/*.json
 """
@@ -45,6 +45,27 @@ def bad_events_do_not_block(runs: Runs, seed: int) -> tuple[bool, str]:
     return with_bad <= 2 * without, f"{without * 1000:.0f} ms without, {with_bad * 1000:.0f} ms with"
 
 
+def events_can_be_old(runs: Runs, seed: int) -> tuple[bool, str]:
+    trust = int(runs["trust-the-event", "wrong-order", seed]["wrong"])
+    lock = int(runs["lock-then-ask", "wrong-order", seed]["wrong"])
+    return trust >= 1 and lock == 0, f"trusting the event left {trust} wrong, lock then ask {lock}"
+
+
+def asking_is_not_enough(runs: Runs, seed: int) -> tuple[bool, str]:
+    wrong = int(runs["ask-the-sender", "wrong-order", seed]["wrong"])
+    return wrong >= 1, f"{wrong} wrong"
+
+
+def emails_need_an_id(runs: Runs, seed: int) -> tuple[bool, str]:
+    without, with_key = (runs[name, "emails", seed] for name in ("without-id", "with-id"))
+    correct = all(
+        run["missing"] == run["outcome"]["lost"] == run["outcome"]["doubled"] == 0
+        for run in (without, with_key)
+    )
+    text = f"{without['twice']} sent twice without the ID, {with_key['twice']} with it"
+    return correct and without["twice"] >= 1 and with_key["twice"] == 0, text
+
+
 Check = Callable[[Runs, int], tuple[bool, str]]
 CLAIMS: tuple[tuple[str, tuple[str, ...], Check], ...] = (
     ("Answering before saving loses events", ("crashes",), answering_first_loses),
@@ -52,6 +73,9 @@ CLAIMS: tuple[tuple[str, tuple[str, ...], Check], ...] = (
     ("The inbox answers fast even when the work is slow", ("slow-work",), inbox_answers_fast),
     ("An inbox alone cannot fix a long outage", ("long-outage",), outage_needs_compare),
     ("Bad events do not hold up the others", ("none", "bad-events"), bad_events_do_not_block),
+    ("An event may be out of date", ("wrong-order",), events_can_be_old),
+    ("Asking without a lock is not enough", ("wrong-order",), asking_is_not_enough),
+    ("Only an ID stops double emails", ("emails",), emails_need_an_id),
 )
 
 

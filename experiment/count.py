@@ -35,7 +35,7 @@ async def connect(database_url: str) -> Connection:
 async def reset(conn: Connection) -> None:
     schema = files("receiver").joinpath("schema.sql").read_bytes()
     await conn.execute(schema)
-    await conn.execute("TRUNCATE credits, inbox, seen_events")
+    await conn.execute("TRUNCATE credits, inbox, seen_events, subscriptions")
 
 
 async def one_number(conn: Connection, query: str) -> int:

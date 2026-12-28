@@ -48,6 +48,7 @@ jobs:
           - our-own-mistake
           # Compared with a run without a fault, so both run on the same machine.
           - none bad-events
+          - wrong-order emails
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up --detach --wait
