@@ -16,6 +16,8 @@ Connection = AsyncConnection[Any]
 
 @dataclass(frozen=True)
 class Outcome:
+    """Broken events are left out of everything except `broken`."""
+
     sent: int
     never_accepted: int
     """The sender gave up on these."""
@@ -23,6 +25,7 @@ class Outcome:
     """Never credited."""
     doubled: int
     """Credited more than once."""
+    broken: int
 
 
 async def connect(database_url: str) -> Connection:
@@ -32,7 +35,7 @@ async def connect(database_url: str) -> Connection:
 async def reset(conn: Connection) -> None:
     schema = files("receiver").joinpath("schema.sql").read_bytes()
     await conn.execute(schema)
-    await conn.execute("TRUNCATE credits, inbox")
+    await conn.execute("TRUNCATE credits, inbox, seen_events")
 
 
 async def one_number(conn: Connection, query: str) -> int:
@@ -62,9 +65,24 @@ async def compare(conn: Connection, events: Sequence[Event]) -> Outcome:
     unknown = credited.keys() - {event.id for event in events}
     if unknown:
         raise RuntimeError(f"credits for events that were never sent: {sorted(unknown)[:3]}")
+    good = [event for event in events if not event.broken]
+    if len(good) != len(events) and credited.keys() & {event.id for event in events if event.broken}:
+        raise RuntimeError("an event that cannot be processed was credited")
     return Outcome(
-        sent=len(events),
-        never_accepted=sum(not event.accepted for event in events),
-        lost=sum(event.id not in credited for event in events),
-        doubled=sum(count > 1 for count in credited.values()),
+        sent=len(good),
+        never_accepted=sum(not event.accepted for event in good),
+        lost=sum(event.id not in credited for event in good),
+        doubled=sum(credited.get(event.id, 0) > 1 for event in good),
+        broken=len(events) - len(good),
     )
+
+
+async def finish_seconds(conn: Connection, events: Sequence[Event]) -> list[float]:
+    """For each good event, the time from its first try until its first credit."""
+    query = "SELECT event_id, extract(epoch FROM min(created_at))::float8 FROM credits GROUP BY event_id"
+    credited_at: dict[str, float] = dict(await (await conn.execute(query)).fetchall())
+    return [
+        credited_at[event.id] - min(attempt.at for attempt in event.tries)
+        for event in events
+        if not event.broken and event.id in credited_at
+    ]

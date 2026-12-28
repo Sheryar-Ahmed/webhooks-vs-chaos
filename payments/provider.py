@@ -15,6 +15,17 @@ from receiver.signature import sign
 # Real senders spread their retries over hours or days. Here it is about a minute.
 RETRY_DELAYS = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 30.0)
 TIMEOUT_SECONDS = 2.0
+TOO_LARGE = 2**40
+"""Does not fit in the amount column, so saving the work fails."""
+
+
+@dataclass(frozen=True)
+class Try:
+    at: float
+    """Seconds since 1970."""
+    seconds: float
+    """How long the sender waited."""
+    answered: bool
 
 
 @dataclass
@@ -24,14 +35,17 @@ class Event:
     amount: int
     send_at: float
     """Seconds after the start."""
-    tries: int = 0
+    second_copy_after: float | None = None
+    """Send the event twice, the second copy this many seconds after the first."""
+    lose_first_answer: bool = False
+    broken: bool = False
+    """The receiver can never process this one."""
     accepted: bool = False
-    answer_seconds: list[float] = field(default_factory=list)
-    """How long each accepted delivery waited for its answer."""
+    tries: list[Try] = field(default_factory=list)
 
     @property
     def body(self) -> bytes:
-        data = {"customer": self.customer, "amount": self.amount}
+        data = {"customer": self.customer, "amount": TOO_LARGE if self.broken else self.amount}
         return json.dumps({"type": "payment.succeeded", "data": data}).encode()
 
 
@@ -48,7 +62,6 @@ def create_events(seed: int, seconds: float, per_second: float) -> list[Event]:
 
 
 async def deliver_once(client: httpx.AsyncClient, url: str, secret: str, event: Event) -> bool:
-    event.tries += 1
     timestamp = int(time.time())
     headers = {
         "content-type": "application/json",
@@ -56,25 +69,27 @@ async def deliver_once(client: httpx.AsyncClient, url: str, secret: str, event: 
         "webhook-timestamp": str(timestamp),
         "webhook-signature": sign(secret, event.id, timestamp, event.body),
     }
-    started = time.perf_counter()
+    at, started = time.time(), time.perf_counter()
     try:
         response = await client.post(url, content=event.body, headers=headers)
+        answered = response.is_success
     except httpx.HTTPError:
+        answered = False
+    event.tries.append(Try(at, time.perf_counter() - started, answered))
+    if answered and event.lose_first_answer:
+        event.lose_first_answer = False
         return False
-    if not response.is_success:
-        return False
-    event.answer_seconds.append(time.perf_counter() - started)
-    return True
+    return answered
 
 
 async def send_all(
     events: Sequence[Event], url: str, secret: str, retry_delays: Sequence[float] = RETRY_DELAYS
 ) -> None:
-    """Send every event at its time. Stop retrying an event once it is accepted."""
+    """Send every event at its time. Stop retrying once it is accepted."""
     start = time.perf_counter()
 
-    async def send(client: httpx.AsyncClient, event: Event) -> None:
-        await asyncio.sleep(max(0.0, event.send_at - (time.perf_counter() - start)))
+    async def send(client: httpx.AsyncClient, event: Event, at: float) -> None:
+        await asyncio.sleep(max(0.0, at - (time.perf_counter() - start)))
         for delay in (*retry_delays, None):
             if await deliver_once(client, url, secret, event):
                 event.accepted = True
@@ -88,4 +103,6 @@ async def send_all(
         asyncio.TaskGroup() as group,
     ):
         for event in events:
-            group.create_task(send(client, event))
+            group.create_task(send(client, event, event.send_at))
+            if event.second_copy_after is not None:
+                group.create_task(send(client, event, event.send_at + event.second_copy_after))

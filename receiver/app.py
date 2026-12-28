@@ -1,4 +1,4 @@
-"""The webhook endpoint, built three ways."""
+"""The webhook endpoint, built four ways."""
 
 import json
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -11,6 +11,7 @@ from psycopg_pool import AsyncConnectionPool
 from receiver import inbox
 from receiver.config import Config
 from receiver.crash import crash_point
+from receiver.faults import rejects_everything, work_seconds
 from receiver.signature import is_valid
 from receiver.work import prepare, read_payment, save_credit
 
@@ -23,7 +24,7 @@ async def work_first(
 ) -> None:
     """Do the work, then answer."""
     payment = read_payment(event_id, payload)
-    await prepare(config.work_seconds)
+    await prepare(work_seconds(config.work_seconds))
     crash_point("work started, nothing saved", event_id)
     async with pool.connection() as conn:
         await save_credit(conn, payment)
@@ -37,7 +38,7 @@ async def answer_first(
     payment = read_payment(event_id, payload)
 
     async def work() -> None:
-        await prepare(config.work_seconds)
+        await prepare(work_seconds(config.work_seconds))
         crash_point("answered, work not saved", event_id)
         async with pool.connection() as conn:
             await save_credit(conn, payment)
@@ -45,6 +46,25 @@ async def answer_first(
 
     crash_point("received, not answered", event_id)
     background.add_task(work)
+
+
+async def check_first(
+    pool: Pool, config: Config, background: BackgroundTasks, event_id: str, payload: dict[str, Any]
+) -> None:
+    """Like work first, but skip events we have seen before."""
+    async with pool.connection() as conn:
+        seen = await conn.execute("SELECT 1 FROM seen_events WHERE id = %s", (event_id,))
+        if await seen.fetchone():
+            return
+    payment = read_payment(event_id, payload)
+    await prepare(work_seconds(config.work_seconds))
+    crash_point("work started, nothing saved", event_id)
+    async with pool.connection() as conn:
+        await save_credit(conn, payment)
+    crash_point("work saved, ID not saved", event_id)
+    async with pool.connection() as conn:
+        await conn.execute("INSERT INTO seen_events (id) VALUES (%s) ON CONFLICT DO NOTHING", (event_id,))
+    crash_point("ID saved, not answered", event_id)
 
 
 async def inbox_first(
@@ -61,6 +81,7 @@ async def inbox_first(
 HANDLERS: dict[str, Handler] = {
     "work-first": work_first,
     "answer-first": answer_first,
+    "check-first": check_first,
     "inbox": inbox_first,
 }
 
@@ -88,6 +109,8 @@ def create_app(config: Config) -> FastAPI:
             body,
             headers.get("webhook-signature", ""),
         ):
+            return Response(status_code=401)
+        if rejects_everything():
             return Response(status_code=401)
         # Any error below becomes a 500, and the sender tries again.
         await handle(pool, config, background, event_id, json.loads(body))

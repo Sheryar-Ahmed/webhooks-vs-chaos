@@ -12,6 +12,11 @@ POINTS: dict[str, tuple[str, ...]] = {
         "answered, work not saved",
         "answered, work saved",
     ),
+    "check-first": (
+        "work started, nothing saved",
+        "work saved, ID not saved",
+        "ID saved, not answered",
+    ),
     "inbox": (
         "received, not in the inbox",
         "in the inbox, not answered",
