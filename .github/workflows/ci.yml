@@ -62,6 +62,7 @@ jobs:
           file=results/$(echo "${{ matrix.fault }}" | tr ' ' '-').json
           python -m experiment --faults ${{ matrix.fault }} --seeds 1 --output "$file" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: fault-${{ matrix.fault }}
           path: results/*.json

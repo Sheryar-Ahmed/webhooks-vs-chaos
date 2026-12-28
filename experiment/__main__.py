@@ -8,6 +8,7 @@ Needs DATABASE_URL. It clears the tables it uses.
 import argparse
 import json
 import os
+import sys
 from dataclasses import asdict
 from pathlib import Path
 
@@ -26,22 +27,25 @@ def main() -> None:
     args = parser.parse_args()
 
     results = []
-    print("| Fault | Approach | Seed | Events | Lost | Doubled | Slowest 1%: answered in | finished in |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("| Fault | Approach | Seed | Events | Lost | Doubled | Answer p99 | Finish p99 | Late tries |")
+    print("|---|---|---|---|---|---|---|---|---|")
     for seed in args.seeds:
         for fault in args.faults:
             for approach in args.approaches:
                 result = run(run_fault(os.environ["DATABASE_URL"], approach, fault, seed))
-                results.append(asdict(result))
+                results.append({**asdict(result), "valid": result.valid})
                 outcome = result.outcome
                 print(
                     f"| {fault} | {approach} | {seed} | {outcome.sent} | {outcome.lost} | {outcome.doubled} "
-                    f"| {result.answer_p99:.3f} s | {result.finish_p99:.2f} s |",
+                    f"| {result.answer_p99:.3f} s | {result.finish_p99:.2f} s "
+                    f"| {result.late_share:.1%}{'' if result.valid else ' **THROWN AWAY**'} |",
                     flush=True,
                 )
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(results, indent=2) + "\n")
+    if not all(result["valid"] for result in results):
+        sys.exit("The sender fell behind in at least one run, so those runs do not count.")
 
 
 main()

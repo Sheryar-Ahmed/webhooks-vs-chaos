@@ -59,6 +59,8 @@ def report(all_runs: Sequence[dict[str, Any]]) -> str:
     runs: Runs = {(run["approach"], run["fault"], run["seed"]): run for run in all_runs}
     if len(runs) != len(all_runs):
         raise ValueError("the same run is there twice")
+    if thrown_away := [key for key, run in runs.items() if not run["valid"]]:
+        raise ValueError(f"these runs do not count: {thrown_away}")
     lines = ["| # | Claim | Holds | Every run |", "|---|---|---|---|"]
     for number, (claim, faults, check) in enumerate(CLAIMS, start=1):
         seeds = sorted({seed for _, fault, seed in runs if fault in faults})

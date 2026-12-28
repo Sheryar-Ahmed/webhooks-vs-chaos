@@ -7,7 +7,7 @@ from experiment.rules import report
 
 def made_up(approach: str, fault: str, seed: int = 1, **values: Any) -> dict[str, Any]:
     outcome = {"lost": values.pop("lost", 0), "doubled": values.pop("doubled", 0)}
-    return {"approach": approach, "fault": fault, "seed": seed, "outcome": outcome, **values}
+    return {"approach": approach, "fault": fault, "seed": seed, "outcome": outcome, "valid": True, **values}
 
 
 def verdicts(runs: list[dict[str, Any]]) -> list[str]:
@@ -37,3 +37,5 @@ def test_missing_and_repeated_runs() -> None:
     assert verdicts([]) == ["not run"] * 5
     with pytest.raises(ValueError, match="twice"):
         report([made_up("inbox", "none"), made_up("inbox", "none")])
+    with pytest.raises(ValueError, match="do not count"):
+        report([made_up("inbox", "none", valid=False)])

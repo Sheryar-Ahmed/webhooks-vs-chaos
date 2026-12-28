@@ -39,6 +39,9 @@ SLOW_FOR = 10.0
 OUTAGE_FOR = 12.0
 SHORT_RETRY_DELAYS = (0.25, 0.5, 1.0, 2.0, 4.0)
 """The sender gives up after 7.75 seconds, before the outage is over."""
+LATE_SECONDS = 0.1
+MAX_LATE_SHARE = 0.01
+"""A run is thrown away if this share of the tries, or more, started late."""
 LEAD_SECONDS = 6.0
 """Time to start the receiver before the first event is sent."""
 
@@ -49,6 +52,8 @@ class Run:
     fault: str
     seed: int
     outcome: Outcome
+    late_share: float
+    """Share of tries the sender started more than LATE_SECONDS late."""
     added_by_compare: int | None
     answer_p99: float
     """Of all tries. A try without an answer counts as the full time the sender waits."""
@@ -56,6 +61,10 @@ class Run:
     """The same, only for tries during the slow period."""
     finish_p99: float
     finish_max: float
+
+    @property
+    def valid(self) -> bool:
+        return self.late_share < MAX_LATE_SHARE
 
 
 def p99(values: Sequence[float]) -> float:
@@ -150,7 +159,8 @@ async def run_fault(database_url: str, approach: str, fault: str, seed: int) -> 
         async with asyncio.TaskGroup() as group:
             group.create_task(cause_trouble(server, fault, seed))
             delays = SHORT_RETRY_DELAYS if gives_up_early else RETRY_DELAYS
-            group.create_task(send_all(events, server.url, SECRET, delays))
+            sending = group.create_task(send_all(events, server.url, SECRET, delays))
+        late = sending.result()
         await settle(conn, quiet_seconds=1.5)
         added = None
         if approach == "inbox-and-compare":
@@ -166,6 +176,7 @@ async def run_fault(database_url: str, approach: str, fault: str, seed: int) -> 
             fault=fault,
             seed=seed,
             outcome=await compare(conn, events),
+            late_share=sum(seconds > LATE_SECONDS for seconds in late) / len(late),
             added_by_compare=added,
             answer_p99=p99([waited(t) for t in tries]),
             answer_p99_in_fault=p99([waited(t) for t in slow]) if fault == "slow-work" else None,
