@@ -16,12 +16,13 @@ class Claim:
     attempt: int
 
 
-async def save(conn: Connection, event_id: str, payload: dict[str, Any]) -> None:
-    """Write the event down. A second copy of the same event changes nothing."""
-    await conn.execute(
+async def save(conn: Connection, event_id: str, payload: dict[str, Any]) -> bool:
+    """Write the event down. Returns False if we already had it."""
+    result = await conn.execute(
         "INSERT INTO inbox (id, payload) VALUES (%s, %s) ON CONFLICT (id) DO NOTHING",
         (event_id, Jsonb(payload)),
     )
+    return result.rowcount == 1
 
 
 async def claim(conn: Connection, limit: int, lease_seconds: float, max_attempts: int) -> list[Claim]:

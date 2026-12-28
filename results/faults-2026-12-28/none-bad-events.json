@@ -1,0 +1,192 @@
+[
+  {
+    "approach": "work-first",
+    "fault": "none",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 0.22524614932008263,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.20289106369018556,
+    "finish_max": 0.21567559242248535,
+    "valid": true
+  },
+  {
+    "approach": "answer-first",
+    "fault": "none",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 0.001277437280018603,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.20267702102661134,
+    "finish_max": 0.20441579818725586,
+    "valid": true
+  },
+  {
+    "approach": "check-first",
+    "fault": "none",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 0.35923026100004335,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.25228521347045896,
+    "finish_max": 0.350156307220459,
+    "valid": true
+  },
+  {
+    "approach": "inbox",
+    "fault": "none",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 0.003203794039964123,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.25287058830261233,
+    "finish_max": 0.26151371002197266,
+    "valid": true
+  },
+  {
+    "approach": "inbox-and-compare",
+    "fault": "none",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": 0,
+    "answer_p99": 0.0022014421599897104,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.25257054328918455,
+    "finish_max": 0.2537240982055664,
+    "valid": true
+  },
+  {
+    "approach": "work-first",
+    "fault": "bad-events",
+    "seed": 1,
+    "outcome": {
+      "sent": 1886,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 99
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 0.20477587056003813,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.20236003398895264,
+    "finish_max": 0.4533107280731201,
+    "valid": true
+  },
+  {
+    "approach": "answer-first",
+    "fault": "bad-events",
+    "seed": 1,
+    "outcome": {
+      "sent": 1886,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 99
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 0.0009747394999658354,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.2024508833885193,
+    "finish_max": 0.45278334617614746,
+    "valid": true
+  },
+  {
+    "approach": "check-first",
+    "fault": "bad-events",
+    "seed": 1,
+    "outcome": {
+      "sent": 1886,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 99
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 0.22910137251990365,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.2056299328804016,
+    "finish_max": 0.45378613471984863,
+    "valid": true
+  },
+  {
+    "approach": "inbox",
+    "fault": "bad-events",
+    "seed": 1,
+    "outcome": {
+      "sent": 1886,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 99
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 0.0034416086000135238,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.25336393117904665,
+    "finish_max": 0.2556934356689453,
+    "valid": true
+  },
+  {
+    "approach": "inbox-and-compare",
+    "fault": "bad-events",
+    "seed": 1,
+    "outcome": {
+      "sent": 1886,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 99
+    },
+    "late_share": 0.0,
+    "added_by_compare": 0,
+    "answer_p99": 0.004100053250067503,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.2542111277580261,
+    "finish_max": 0.2910959720611572,
+    "valid": true
+  }
+]

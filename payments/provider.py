@@ -8,13 +8,24 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-import httpx
+import aiohttp
 
 from receiver.signature import sign
 
 # Real senders spread their retries over hours or days. Here it is about a minute.
 RETRY_DELAYS = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 30.0)
 TIMEOUT_SECONDS = 2.0
+TOO_LARGE = 2**40
+"""Does not fit in the amount column, so saving the work fails."""
+
+
+@dataclass(frozen=True)
+class Try:
+    at: float
+    """Seconds since 1970."""
+    seconds: float
+    """How long the sender waited."""
+    answered: bool
 
 
 @dataclass
@@ -24,14 +35,17 @@ class Event:
     amount: int
     send_at: float
     """Seconds after the start."""
-    tries: int = 0
+    second_copy_after: float | None = None
+    """Send the event twice, the second copy this many seconds after the first."""
+    lose_first_answer: bool = False
+    broken: bool = False
+    """The receiver can never process this one."""
     accepted: bool = False
-    answer_seconds: list[float] = field(default_factory=list)
-    """How long each accepted delivery waited for its answer."""
+    tries: list[Try] = field(default_factory=list)
 
     @property
     def body(self) -> bytes:
-        data = {"customer": self.customer, "amount": self.amount}
+        data = {"customer": self.customer, "amount": TOO_LARGE if self.broken else self.amount}
         return json.dumps({"type": "payment.succeeded", "data": data}).encode()
 
 
@@ -47,8 +61,7 @@ def create_events(seed: int, seconds: float, per_second: float) -> list[Event]:
     return events
 
 
-async def deliver_once(client: httpx.AsyncClient, url: str, secret: str, event: Event) -> bool:
-    event.tries += 1
+async def deliver_once(client: aiohttp.ClientSession, url: str, secret: str, event: Event) -> bool:
     timestamp = int(time.time())
     headers = {
         "content-type": "application/json",
@@ -56,36 +69,51 @@ async def deliver_once(client: httpx.AsyncClient, url: str, secret: str, event: 
         "webhook-timestamp": str(timestamp),
         "webhook-signature": sign(secret, event.id, timestamp, event.body),
     }
-    started = time.perf_counter()
+    at, started = time.time(), time.perf_counter()
     try:
-        response = await client.post(url, content=event.body, headers=headers)
-    except httpx.HTTPError:
+        async with client.post(url, data=event.body, headers=headers) as response:
+            answered = response.ok
+    except (aiohttp.ClientError, TimeoutError):
+        answered = False
+    event.tries.append(Try(at, time.perf_counter() - started, answered))
+    if answered and event.lose_first_answer:
+        event.lose_first_answer = False
         return False
-    if not response.is_success:
-        return False
-    event.answer_seconds.append(time.perf_counter() - started)
-    return True
+    return answered
 
 
 async def send_all(
     events: Sequence[Event], url: str, secret: str, retry_delays: Sequence[float] = RETRY_DELAYS
-) -> None:
-    """Send every event at its time. Stop retrying an event once it is accepted."""
-    start = time.perf_counter()
+) -> list[float]:
+    """Send every event at its time. Stop retrying once it is accepted.
 
-    async def send(client: httpx.AsyncClient, event: Event) -> None:
-        await asyncio.sleep(max(0.0, event.send_at - (time.perf_counter() - start)))
+    Returns how many seconds late each try started. If the sender itself cannot
+    keep up, its retries drift and the results mean nothing.
+    """
+    start = time.perf_counter()
+    late: list[float] = []
+
+    async def wait_until(at: float) -> None:
+        await asyncio.sleep(max(0.0, start + at - time.perf_counter()))
+        late.append(time.perf_counter() - start - at)
+
+    async def send(client: aiohttp.ClientSession, event: Event, at: float) -> None:
+        await wait_until(at)
         for delay in (*retry_delays, None):
             if await deliver_once(client, url, secret, event):
                 event.accepted = True
                 return
             if delay is not None:
-                await asyncio.sleep(delay)
+                await wait_until(time.perf_counter() - start + delay)
 
-    limits = httpx.Limits(max_connections=None, max_keepalive_connections=100)
     async with (
-        httpx.AsyncClient(timeout=TIMEOUT_SECONDS, limits=limits) as client,
+        aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=TIMEOUT_SECONDS), connector=aiohttp.TCPConnector(limit=0)
+        ) as client,
         asyncio.TaskGroup() as group,
     ):
         for event in events:
-            group.create_task(send(client, event))
+            group.create_task(send(client, event, event.send_at))
+            if event.second_copy_after is not None:
+                group.create_task(send(client, event, event.send_at + event.second_copy_after))
+    return late

@@ -9,6 +9,11 @@ CREATE TABLE IF NOT EXISTS credits (
     created_at  timestamptz NOT NULL DEFAULT now()
 );
 
+-- Used only by the "check first" approach.
+CREATE TABLE IF NOT EXISTS seen_events (
+    id  text PRIMARY KEY
+);
+
 -- Every event is written here before we answer the sender.
 CREATE TABLE IF NOT EXISTS inbox (
     id            text PRIMARY KEY,

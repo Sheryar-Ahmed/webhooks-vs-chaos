@@ -1,0 +1,97 @@
+[
+  {
+    "approach": "work-first",
+    "fault": "crashes",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 8,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 1.1500744724273682,
+    "finish_max": 1.2158572673797607,
+    "valid": true
+  },
+  {
+    "approach": "answer-first",
+    "fault": "crashes",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 93,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.9544273018836975,
+    "finish_max": 0.9589450359344482,
+    "valid": true
+  },
+  {
+    "approach": "check-first",
+    "fault": "crashes",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 1.1487654399871827,
+    "finish_max": 1.1798877716064453,
+    "valid": true
+  },
+  {
+    "approach": "inbox",
+    "fault": "crashes",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 6.024203252792359,
+    "finish_max": 10.548084020614624,
+    "valid": true
+  },
+  {
+    "approach": "inbox-and-compare",
+    "fault": "crashes",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": 0,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 5.75144624710083,
+    "finish_max": 10.313953399658203,
+    "valid": true
+  }
+]

@@ -33,13 +33,21 @@ jobs:
       - run: mypy
       - run: pytest -v --durations=5
 
-  random-crashes:
+  faults:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        seed: [1, 2, 3]
+        fault:
+          - duplicates
+          - lost-answers
+          - crashes
+          - slow-work
+          - long-outage
+          - our-own-mistake
+          # Compared with a run without a fault, so both run on the same machine.
+          - none bad-events
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up --detach --wait
@@ -49,11 +57,27 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e .
-      - name: Cut the power at random moments
-        run: |
+      - run: |
           set -o pipefail
-          python -m experiment --seeds ${{ matrix.seed }} --output results/seed-${{ matrix.seed }}.json | tee -a "$GITHUB_STEP_SUMMARY"
+          file=results/$(echo "${{ matrix.fault }}" | tr ' ' '-').json
+          python -m experiment --faults ${{ matrix.fault }} --seeds 1 --output "$file" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: random-crashes-seed-${{ matrix.seed }}
-          path: results/
+          name: fault-${{ matrix.fault }}
+          path: results/*.json
+
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: faults
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          path: found
+          merge-multiple: true
+      - run: python -m experiment.rules found/*.json | tee -a "$GITHUB_STEP_SUMMARY"

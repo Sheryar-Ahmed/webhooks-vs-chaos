@@ -9,6 +9,7 @@ from psycopg_pool import AsyncConnectionPool
 from receiver import inbox
 from receiver.config import Config
 from receiver.crash import crash_point
+from receiver.faults import work_seconds
 from receiver.work import prepare, read_payment, save_credit
 
 log = logging.getLogger(__name__)
@@ -25,7 +26,7 @@ async def handle(pool: AsyncConnectionPool[Any], config: Config, claim: inbox.Cl
     crash_point("claimed by the worker", claim.event_id)
     try:
         payment = read_payment(claim.event_id, claim.payload)
-        await prepare(config.work_seconds)
+        await prepare(work_seconds(config.work_seconds))
         # The work and the "done" mark are saved together, or not at all.
         async with pool.connection() as conn, conn.transaction():
             await save_credit(conn, payment)

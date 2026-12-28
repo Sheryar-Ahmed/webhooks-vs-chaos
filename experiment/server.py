@@ -32,11 +32,11 @@ class Server:
             **os.environ,
             "DATABASE_URL": database_url,
             "WEBHOOK_SECRET": SECRET,
-            "APPROACH": approach,
+            "APPROACH": "inbox" if approach == "inbox-and-compare" else approach,
             **settings,
         }
         self.commands = {"api": ["api", str(self.port)]}
-        if approach == "inbox":
+        if self.env["APPROACH"] == "inbox":
             self.commands["worker"] = ["worker"]
         self.processes: dict[str, subprocess.Popen[bytes]] = {}
 
