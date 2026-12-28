@@ -6,14 +6,11 @@ import statistics
 import subprocess
 import sys
 import time
-from collections.abc import AsyncIterator, Sequence
-from contextlib import asynccontextmanager
+from collections.abc import Sequence
 from dataclasses import dataclass
 
-import uvicorn
-
-from experiment.count import Outcome, compare, connect, finish_seconds, reset, settle
-from experiment.server import SECRET, Server, free_port
+from experiment.count import Connection, Outcome, compare, connect, finish_seconds, reset, settle
+from experiment.server import SECRET, Server, serve
 from payments.api import create_api
 from payments.provider import RETRY_DELAYS, TIMEOUT_SECONDS, Event, Try, create_events, send_all
 
@@ -61,6 +58,10 @@ class Run:
     """The same, only for tries during the slow period."""
     finish_p99: float
     finish_max: float
+    power_cuts: list[float]
+    """In seconds after the start, like the times below."""
+    doubled_events: list[dict[str, object]]
+    """When the first 50 of them were tried and credited."""
 
     @property
     def valid(self) -> bool:
@@ -87,7 +88,9 @@ def mark_events(events: Sequence[Event], fault: str, seed: int) -> None:
                 event.broken = True
 
 
-async def cause_trouble(server: Server, fault: str, seed: int) -> None:
+async def cause_trouble(server: Server, fault: str, seed: int) -> list[float]:
+    """Returns when the power was cut, in seconds since 1970."""
+    cuts: list[float] = []
     loop = asyncio.get_running_loop()
     started = loop.time()
 
@@ -100,37 +103,45 @@ async def cause_trouble(server: Server, fault: str, seed: int) -> None:
         part = SECONDS / CRASHES
         for n in range(CRASHES):
             await until(part * (n + rng.uniform(0.4, 0.95)))
+            cuts.append(time.time())
             await asyncio.to_thread(server.power_cut)
     elif fault == "long-outage":
         await until(FAULT_START)
         await asyncio.to_thread(server.kill)
         await until(FAULT_START + OUTAGE_FOR)
         server.start()
-
-
-@asynccontextmanager
-async def event_list(events: Sequence[Event]) -> AsyncIterator[str]:
-    port = free_port()
-    config = uvicorn.Config(create_api(events), host="127.0.0.1", port=port, log_level="error")
-    server = uvicorn.Server(config)
-    task = asyncio.create_task(server.serve())
-    while not server.started:
-        await asyncio.sleep(0.01)
-    try:
-        yield f"http://127.0.0.1:{port}/events"
-    finally:
-        server.should_exit = True
-        await task
+    return cuts
 
 
 async def run_compare(server: Server, events: Sequence[Event]) -> int:
     """The nightly job, as its own process."""
-    async with event_list(events) as url:
-        command = [sys.executable, "-m", "receiver", "compare", url]
+    async with serve(create_api(events)) as url:
+        command = [sys.executable, "-m", "receiver", "compare", f"{url}/events"]
         done = await asyncio.to_thread(
             subprocess.run, command, env=server.env, check=True, capture_output=True, text=True, timeout=60
         )
     return int(done.stdout.split()[1])
+
+
+async def describe_doubled(
+    conn: Connection, events: Sequence[Event], start: float
+) -> list[dict[str, object]]:
+    query = """
+        SELECT event_id, array_agg(extract(epoch FROM created_at)::float8 ORDER BY created_at)
+        FROM credits GROUP BY event_id HAVING count(*) > 1 ORDER BY min(created_at) LIMIT 50
+    """
+    by_id = {event.id: event for event in events}
+    return [
+        {
+            "event": event_id,
+            "credited_at": [round(at - start, 3) for at in credited_at],
+            "tries": [
+                [round(attempt.at - start, 3), round(attempt.seconds, 3), attempt.answered]
+                for attempt in by_id[event_id].tries
+            ],
+        }
+        for event_id, credited_at in await (await conn.execute(query)).fetchall()
+    ]
 
 
 async def run_fault(database_url: str, approach: str, fault: str, seed: int) -> Run:
@@ -157,7 +168,7 @@ async def run_fault(database_url: str, approach: str, fault: str, seed: int) -> 
             raise RuntimeError("the receiver took too long to start")
         await asyncio.sleep(start - time.time())
         async with asyncio.TaskGroup() as group:
-            group.create_task(cause_trouble(server, fault, seed))
+            trouble = group.create_task(cause_trouble(server, fault, seed))
             delays = SHORT_RETRY_DELAYS if gives_up_early else RETRY_DELAYS
             sending = group.create_task(send_all(events, server.url, SECRET, delays))
         late = sending.result()
@@ -182,6 +193,8 @@ async def run_fault(database_url: str, approach: str, fault: str, seed: int) -> 
             answer_p99_in_fault=p99([waited(t) for t in slow]) if fault == "slow-work" else None,
             finish_p99=p99(finished),
             finish_max=max(finished),
+            power_cuts=[round(at - start, 3) for at in trouble.result()],
+            doubled_events=await describe_doubled(conn, events, start),
         )
     finally:
         server.kill()

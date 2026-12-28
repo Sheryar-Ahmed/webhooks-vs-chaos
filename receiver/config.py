@@ -15,6 +15,12 @@ class Config:
     """How long a worker may hold an event before another worker can take it."""
     max_attempts: int
     concurrency: int
+    sender_api: str = ""
+    subscriptions: str = "lock-then-ask"
+    """How to handle a changed subscription. See subscriptions.py."""
+    email_api: str = ""
+    """No receipts are sent if this is empty."""
+    email_with_key: bool = True
 
 
 def load() -> Config:
@@ -27,4 +33,8 @@ def load() -> Config:
         lease_seconds=float(env.get("LEASE_SECONDS", "30")),
         max_attempts=int(env.get("MAX_ATTEMPTS", "8")),
         concurrency=int(env.get("CONCURRENCY", "50")),
+        sender_api=env.get("SENDER_API", ""),
+        subscriptions=env.get("SUBSCRIPTIONS", "lock-then-ask"),
+        email_api=env.get("EMAIL_API", ""),
+        email_with_key=env.get("EMAIL_WITH_KEY", "yes") == "yes",
     )

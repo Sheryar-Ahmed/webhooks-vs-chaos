@@ -38,6 +38,10 @@ class Event:
     second_copy_after: float | None = None
     """Send the event twice, the second copy this many seconds after the first."""
     lose_first_answer: bool = False
+    lose_first_try: bool = False
+    """The first try never reaches the receiver."""
+    seats: int | None = None
+    """If set, this is a changed subscription and not a payment."""
     broken: bool = False
     """The receiver can never process this one."""
     accepted: bool = False
@@ -45,8 +49,11 @@ class Event:
 
     @property
     def body(self) -> bytes:
-        data = {"customer": self.customer, "amount": TOO_LARGE if self.broken else self.amount}
-        return json.dumps({"type": "payment.succeeded", "data": data}).encode()
+        if self.seats is not None:
+            changed = {"customer": self.customer, "seats": self.seats}
+            return json.dumps({"type": "subscription.changed", "data": changed}).encode()
+        paid = {"customer": self.customer, "amount": TOO_LARGE if self.broken else self.amount}
+        return json.dumps({"type": "payment.succeeded", "data": paid}).encode()
 
 
 def create_events(seed: int, seconds: float, per_second: float) -> list[Event]:
@@ -61,7 +68,24 @@ def create_events(seed: int, seconds: float, per_second: float) -> list[Event]:
     return events
 
 
+def create_changes(seed: int, seconds: float, customers: int, changes: int, within: float) -> list[Event]:
+    """Every customer changes their seats a few times, very quickly after each other."""
+    rng = random.Random(f"changes {seed}")
+    events: list[Event] = []
+    for customer in range(customers):
+        first = rng.uniform(0, seconds)
+        times = sorted([first, *(first + rng.uniform(0, within) for _ in range(changes - 1))])
+        # All different, so saving an old change is always visible.
+        for seats, at in zip(rng.sample(range(1, 1000), changes), times, strict=True):
+            events.append(Event(f"evt_{seed}_{len(events)}", f"cus_{customer}", 0, at, seats=seats))
+    return sorted(events, key=lambda event: event.send_at)
+
+
 async def deliver_once(client: aiohttp.ClientSession, url: str, secret: str, event: Event) -> bool:
+    if event.lose_first_try:
+        event.lose_first_try = False
+        event.tries.append(Try(time.time(), 0, False))
+        return False
     timestamp = int(time.time())
     headers = {
         "content-type": "application/json",

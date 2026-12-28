@@ -10,7 +10,7 @@ from receiver.loop import run
 from receiver.work import read_payment, save_credit
 from receiver.worker import run_worker
 
-PAYLOAD = {"type": "payment.succeeded", "data": {"customer": "cus_1", "amount": 10}}
+PAYLOAD: dict[str, object] = {"type": "payment.succeeded", "data": {"customer": "cus_1", "amount": 10}}
 
 
 class TakenOver(Exception):
@@ -113,7 +113,7 @@ def test_a_bad_event_does_not_stop_the_others(database_url: str) -> None:
         config = Config(database_url, "", "inbox", 0.0, 30, max_attempts=2, concurrency=5)
         async with await connect(database_url) as conn:
             await reset(conn)
-            await inbox.save(conn, "bad", {"data": {}})
+            await inbox.save(conn, "bad", {"type": "payment.succeeded", "data": {}})
             for n in range(20):
                 await inbox.save(conn, f"evt_{n}", PAYLOAD)
             worker = asyncio.create_task(run_worker(config))

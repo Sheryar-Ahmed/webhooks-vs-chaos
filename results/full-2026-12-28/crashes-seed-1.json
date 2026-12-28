@@ -1,0 +1,137 @@
+[
+  {
+    "approach": "work-first",
+    "fault": "crashes",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 1.1428529930114746,
+    "finish_max": 1.1730096340179443,
+    "power_cuts": [
+      3.422,
+      5.856,
+      10.751,
+      14.774,
+      19.615
+    ],
+    "doubled_events": [],
+    "valid": true
+  },
+  {
+    "approach": "answer-first",
+    "fault": "crashes",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 94,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 0.952668571472168,
+    "finish_max": 0.9589545726776123,
+    "power_cuts": [
+      3.422,
+      5.855,
+      10.751,
+      14.774,
+      19.614
+    ],
+    "doubled_events": [],
+    "valid": true
+  },
+  {
+    "approach": "check-first",
+    "fault": "crashes",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 1.1460174465179442,
+    "finish_max": 1.1743199825286865,
+    "power_cuts": [
+      3.423,
+      5.854,
+      10.751,
+      14.773,
+      19.615
+    ],
+    "doubled_events": [],
+    "valid": true
+  },
+  {
+    "approach": "inbox",
+    "fault": "crashes",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 5.555761489868164,
+    "finish_max": 10.286105155944824,
+    "power_cuts": [
+      3.422,
+      5.855,
+      10.75,
+      14.773,
+      19.614
+    ],
+    "doubled_events": [],
+    "valid": true
+  },
+  {
+    "approach": "inbox-and-compare",
+    "fault": "crashes",
+    "seed": 1,
+    "outcome": {
+      "sent": 1985,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": 0,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 5.557000827789307,
+    "finish_max": 10.27747654914856,
+    "power_cuts": [
+      3.417,
+      5.85,
+      10.745,
+      14.769,
+      19.61
+    ],
+    "doubled_events": [],
+    "valid": true
+  }
+]

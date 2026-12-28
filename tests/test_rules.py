@@ -34,8 +34,17 @@ def test_the_limits() -> None:
 
 
 def test_missing_and_repeated_runs() -> None:
-    assert verdicts([]) == ["not run"] * 5
+    assert verdicts([]) == ["not run"] * 8
     with pytest.raises(ValueError, match="twice"):
         report([made_up("inbox", "none"), made_up("inbox", "none")])
     with pytest.raises(ValueError, match="do not count"):
         report([made_up("inbox", "none", valid=False)])
+
+
+def test_emails_must_not_be_missing() -> None:
+    def email(approach: str, twice: int, missing: int = 0) -> dict[str, Any]:
+        return made_up(approach, "emails", twice=twice, missing=missing)
+
+    assert verdicts([email("without-id", 20), email("with-id", 0)])[7] == "yes"
+    assert verdicts([email("without-id", 20), email("with-id", 0, missing=1)])[7] == "**no**"
+    assert verdicts([email("without-id", 0), email("with-id", 0)])[7] == "**no**"

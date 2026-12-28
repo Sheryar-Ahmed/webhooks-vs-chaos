@@ -1,0 +1,107 @@
+[
+  {
+    "approach": "work-first",
+    "fault": "long-outage",
+    "seed": 2,
+    "outcome": {
+      "sent": 2012,
+      "never_accepted": 461,
+      "lost": 461,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 7.958076000213623,
+    "finish_max": 7.97715425491333,
+    "power_cuts": [],
+    "doubled_events": [],
+    "valid": true
+  },
+  {
+    "approach": "answer-first",
+    "fault": "long-outage",
+    "seed": 2,
+    "outcome": {
+      "sent": 2012,
+      "never_accepted": 441,
+      "lost": 464,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 7.957723667621613,
+    "finish_max": 7.978811264038086,
+    "power_cuts": [],
+    "doubled_events": [],
+    "valid": true
+  },
+  {
+    "approach": "check-first",
+    "fault": "long-outage",
+    "seed": 2,
+    "outcome": {
+      "sent": 2012,
+      "never_accepted": 464,
+      "lost": 464,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 7.958908812999725,
+    "finish_max": 7.979735374450684,
+    "power_cuts": [],
+    "doubled_events": [],
+    "valid": true
+  },
+  {
+    "approach": "inbox",
+    "fault": "long-outage",
+    "seed": 2,
+    "outcome": {
+      "sent": 2012,
+      "never_accepted": 439,
+      "lost": 439,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": null,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 12.726887044906617,
+    "finish_max": 12.809306621551514,
+    "power_cuts": [],
+    "doubled_events": [],
+    "valid": true
+  },
+  {
+    "approach": "inbox-and-compare",
+    "fault": "long-outage",
+    "seed": 2,
+    "outcome": {
+      "sent": 2012,
+      "never_accepted": 438,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "added_by_compare": 437,
+    "answer_p99": 2.0,
+    "answer_p99_in_fault": null,
+    "finish_p99": 20.02386078119278,
+    "finish_max": 20.36924386024475,
+    "power_cuts": [],
+    "doubled_events": [],
+    "valid": true
+  }
+]

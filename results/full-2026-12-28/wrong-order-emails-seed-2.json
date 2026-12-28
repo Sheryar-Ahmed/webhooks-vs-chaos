@@ -1,0 +1,66 @@
+[
+  {
+    "approach": "trust-the-event",
+    "fault": "wrong-order",
+    "seed": 2,
+    "wrong": 70,
+    "customers": 500,
+    "late_share": 0.0,
+    "text": "70 of 500 customers wrong",
+    "valid": true
+  },
+  {
+    "approach": "ask-the-sender",
+    "fault": "wrong-order",
+    "seed": 2,
+    "wrong": 26,
+    "customers": 500,
+    "late_share": 0.0,
+    "text": "26 of 500 customers wrong",
+    "valid": true
+  },
+  {
+    "approach": "lock-then-ask",
+    "fault": "wrong-order",
+    "seed": 2,
+    "wrong": 0,
+    "customers": 500,
+    "late_share": 0.0,
+    "text": "0 of 500 customers wrong",
+    "valid": true
+  },
+  {
+    "approach": "without-id",
+    "fault": "emails",
+    "seed": 2,
+    "twice": 31,
+    "missing": 0,
+    "outcome": {
+      "sent": 2012,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "text": "31 receipts sent twice, 0 missing, 0 payments lost, 0 doubled",
+    "valid": true
+  },
+  {
+    "approach": "with-id",
+    "fault": "emails",
+    "seed": 2,
+    "twice": 0,
+    "missing": 0,
+    "outcome": {
+      "sent": 2012,
+      "never_accepted": 0,
+      "lost": 0,
+      "doubled": 0,
+      "broken": 0
+    },
+    "late_share": 0.0,
+    "text": "0 receipts sent twice, 0 missing, 0 payments lost, 0 doubled",
+    "valid": true
+  }
+]

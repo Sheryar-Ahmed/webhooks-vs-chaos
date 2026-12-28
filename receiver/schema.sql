@@ -9,6 +9,12 @@ CREATE TABLE IF NOT EXISTS credits (
     created_at  timestamptz NOT NULL DEFAULT now()
 );
 
+-- What we believe about each customer's subscription.
+CREATE TABLE IF NOT EXISTS subscriptions (
+    customer  text PRIMARY KEY,
+    seats     integer NOT NULL
+);
+
 -- Used only by the "check first" approach.
 CREATE TABLE IF NOT EXISTS seen_events (
     id  text PRIMARY KEY
